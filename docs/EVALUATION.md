@@ -1,6 +1,6 @@
 # Measuring against human charts
 
-How ChartForgeHero is scored against charts made by people, and where its settings live. Back to the [README](../README.md).
+How HeroScribe is scored against charts made by people, and where its settings live. Back to the [README](../README.md).
 
 ## Running the evaluation
 ```

@@ -1,10 +1,10 @@
-# ChartForgeHero
+# HeroScribe
 
 **Turn a song you own into a playable [Clone Hero](https://clonehero.net/) chart: guitar, bass, drums and keys at four difficulties, then fix anything you like in a local web editor and copy it straight into the game.**
 
-![The ChartForgeHero editor: a song's guitar chart over time, with its audio and the validator's report](docs/images/editor.png)
+![The HeroScribe editor: a song's guitar chart over time, with its audio and the validator's report](docs/images/editor.png)
 
-ChartForgeHero separates a song into stems with [Demucs](https://github.com/facebookresearch/demucs), finds its tempo map, charts each instrument the way a human charter would (playable, not a literal transcription) and packages a song folder the game can load. It is measured against charts made by people, with a train/test split, and guarded by more than 1,300 tests.
+HeroScribe separates a song into stems with [Demucs](https://github.com/facebookresearch/demucs), finds its tempo map, charts each instrument the way a human charter would (playable, not a literal transcription) and packages a song folder the game can load. It is measured against charts made by people, with a train/test split, and guarded by more than 1,300 tests.
 
 It only processes local audio files you give it. It does not download audio or touch streaming services.
 
@@ -39,7 +39,7 @@ The song folder appears in `outputs/Artist - Title/`. In the editor, **Copy to g
 
 The first build downloads the Demucs `htdemucs_6s` weights. Without a GPU, separating a three-to-four-minute song took 74 to 99 seconds on a 16-thread CPU; every song is separated once and its stems are cached.
 
-The project is named ChartForgeHero; its Python package and command keep the name `chartgen`.
+The project is named HeroScribe; its Python package and command keep the name `chartgen`.
 
 ## How it works
 
@@ -73,7 +73,7 @@ Each step in more detail: [docs/USAGE.md](docs/USAGE.md#what-a-build-does). The 
 
 ## Results against human charts
 
-ChartForgeHero is tuned and scored against 12 charts made by people (8 for tuning, 4 held out for testing). Settings are only ever tuned on the training songs; the test songs are measured once per change, after the settings are frozen.
+HeroScribe is tuned and scored against 12 charts made by people (8 for tuning, 4 held out for testing). Settings are only ever tuned on the training songs; the test songs are measured once per change, after the settings are frozen.
 
 | Note F1 against the human chart, training songs | Expert | Hard | Medium | Easy |
 |---|---|---|---|---|
@@ -146,7 +146,7 @@ chartgen/
 
 ## Notes
 
-ChartForgeHero is an independent project and is not affiliated with Clone Hero or with the makers of Guitar Hero. Use it with audio you own. Stem separation uses [Demucs](https://github.com/facebookresearch/demucs) (MIT). The editor ships the Barlow Semi Condensed and Cascadia Mono fonts under the SIL Open Font License.
+HeroScribe is an independent project and is not affiliated with Clone Hero or with the makers of Guitar Hero. Use it with audio you own. Stem separation uses [Demucs](https://github.com/facebookresearch/demucs) (MIT). The editor ships the Barlow Semi Condensed and Cascadia Mono fonts under the SIL Open Font License.
 
 ## License
 

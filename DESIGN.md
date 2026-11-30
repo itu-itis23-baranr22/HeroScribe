@@ -1,6 +1,6 @@
 ---
-name: ChartForgeHero editor
-description: A local editor that shows, plays and corrects the Clone Hero charts ChartForgeHero generates.
+name: HeroScribe editor
+description: A local editor that shows, plays and corrects the Clone Hero charts HeroScribe generates.
 colors:
   graphite-ground: "#111a1d"
   track-panel: "#152126"
@@ -117,7 +117,7 @@ components:
     padding: "11px 13px"
 ---
 
-# Design System: ChartForgeHero editor
+# Design System: HeroScribe editor
 
 ## Overview
 
