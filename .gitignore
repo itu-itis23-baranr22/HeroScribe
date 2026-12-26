@@ -23,3 +23,6 @@ references/
 
 # The editor's browser tests install Playwright here (npm ci in tests/browser)
 tests/browser/node_modules/
+
+# The online demo builds its song when it is deployed
+demo/songs/
