@@ -26,6 +26,8 @@ Projenin adı ChartForgeHero (proje sahibi, 2026-11-26). Python paketi ve komut 
 
 ## Yapılacak / kontrol edilecek
 
+**Düzeltme (2026-12-27): Copy to game eski `analysis.json`'u oyunda bırakıyordu.** Ses aynıyken yalnızca `notes.chart` ve `song.ini` kopyalanıyordu; başka tempoyla yeniden derlenen Kurban - Uyut Beni ve HAYASii - Hunting Soul'da oyundaki kopya, eski analizdeki açılış yüzünden validator'dan geçmedi. Artık `analysis.json` da kopyalanıyor ve yedekleniyor (SPEC 56).
+
 Proje sahibinin listesi (2026-11-16). Sıra ve kapsam proje sahibinin kararı; her biri ayrı adım olarak planlanır.
 
 - **Preview P1** (branch `preview-p1`, `11ef55d`): `train` iyileşti (nakarat isabeti 6/8 → 7/8, insan preview'una ortanca uzaklık 34 → 17 sn), test seti kötüleşti (nakarat 2/4 → 1/4, Kids girişe kaydı: 16 ölçü 199 BPM'de ~19 sn). Hızlı şarkılar için 150 BPM tabanı fikri (başa yakınlık eşiğini saniyece 150 BPM'dekinden kısa saymamak; SPEC 41 gibi). Test seti bu sorunu gösterdiği için o düzeltmeyi doğrulayamaz. Karar verilmeden önce yeniden değerlendirilecek. Ayrıntı: aşağıda "Sonra 3" ve branch'teki STATUS. **Karar değişmedi, D.2 kalıyor (proje sahibi, 2026-11-24).** LastResort ek kontrolü (test ve `train` dışı, tek şarkı; aşağıdaki madde) P1'i destekliyor: Harmonix'in sesinde P1 33,0 sn, D.2 79,3 sn, insan 5,4 sn (girişte, penceresinde nakarat yok); P1 insana daha yakın (27,6 sn; D.2 73,9 sn, gönderilen sürümde 137,4 sn) ve iki ses sürümünde aynı nokta, D.2 ise bölüm harflerine göre sürümden sürüme oynuyor (79,3 ↔ 142,8 sn); pencerede nakarat ikisinde de var. Hızlı şarkıda 16 ölçülük korumanın preview'u girişe düşürmesini sınamıyor (ilk nakarat şarkı başından 42 sn sonra).

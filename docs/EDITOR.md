@@ -82,10 +82,10 @@ restored; it is set aside as `<song>.<date_time>.stale.json` and the page names 
 Copy to game copies the saved song into Clone Hero's Songs folder (`Documents\Clone Hero\Songs`, or the
 folder given with `--songs`); with unsaved edits it asks you to save first. Close the game before copying:
 the editor checks and refuses while it runs. If the song is already there with the same audio (same `.ogg`
-names, and the same bytes or the same decoded sound), only `notes.chart` and `song.ini` are replaced and
-those two are backed up; otherwise the whole folder is replaced and the old one is backed up whole. Backups
-go to `outputs/_songs_backup/<date_time>_editor/<song>/`. If the game still shows the old song, scan the
-songs again from its settings.
+names, and the same bytes or the same decoded sound), only `notes.chart`, `song.ini` and `analysis.json`
+are replaced and those three are backed up; otherwise the whole folder is replaced and the old one is backed
+up whole. Backups go to `outputs/_songs_backup/<date_time>_editor/<song>/`. If the game still shows the old
+song, scan the songs again from its settings.
 
 ## Notifications
 

@@ -45,11 +45,11 @@ def test_copy_to_game_in_the_browser(node, tmp_path):  # noqa: F811
     assert new["pathLabel"] == "In the game" and new["path"] == str(songs / FOLDER)
     again = out["copiedAgain"]
     assert again["tone"] == "success" and again["title"] == "Copied to game"
-    assert again["text"] == "Only notes.chart and song.ini were replaced; the audio in the game is the same."
+    assert again["text"] == "Only notes.chart, song.ini and analysis.json were replaced; the audio in the game is the same."
     assert again["pathLabel"] == "The game's previous files are backed up in"
     backup = Path(again["path"])
     assert backup.parent.parent == outputs / "_songs_backup" and backup.name == FOLDER
-    assert sorted(p.name for p in backup.iterdir()) == ["notes.chart", "song.ini"]
+    assert sorted(p.name for p in backup.iterdir()) == ["notes.chart", "song.ini"]  # this test's song has no analysis.json
     assert again["pathShown"] == str(backup.relative_to(tmp_path)) and again["pathShown"].startswith("outputs\\")
     assert out["copyPathLabel"] == "Copied" and out["clipboard"] == str(backup)  # the whole path, ready to paste
     assert out["lightStill"] is True

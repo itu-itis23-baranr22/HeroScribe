@@ -1029,7 +1029,7 @@ function copiedToast(out) {
     : {
       tone: "success", title: "Copied to game",
       text: out.new ? "A new song: rescan the songs in Clone Hero's settings to see it in the list."
-        : out.mode === "chart" ? "Only notes.chart and song.ini were replaced; the audio in the game is the same."
+        : out.mode === "chart" ? "Only notes.chart, song.ini and analysis.json were replaced; the audio in the game is the same."
           : "The whole folder was replaced: its audio differs from the game's copy.",
     };
   const where = out.backup

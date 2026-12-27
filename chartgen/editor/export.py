@@ -2,10 +2,11 @@
 
 Refused while Clone Hero runs, while the song has unsaved edits ("Save first") and when the folder does not pass
 the validator. When the game's ``Songs`` folder has the song and its audio is the same (the same ``.ogg`` names,
-and each file the same bytes or, after a rebuild, the same decoded samples), only ``notes.chart`` and ``song.ini``
-are copied and everything else there stays (a ``debug_click.wav``, the layout the owner chose); otherwise the
+and each file the same bytes or, after a rebuild, the same decoded samples), only ``notes.chart``, ``song.ini``
+and ``analysis.json`` are copied (the validator reads the chart against its own build's analysis) and everything
+else there stays (a ``debug_click.wav``, the layout the owner chose); otherwise the
 whole folder is replaced, so no stem of an older build is left to play along. What will be replaced is backed up
-first to ``<outputs>/_songs_backup/<date_time>_editor/<song>/``: the two files, or the whole folder when the
+first to ``<outputs>/_songs_backup/<date_time>_editor/<song>/``: those files, or the whole folder when the
 whole folder goes. The copy in ``Songs`` is validated afterwards.
 """
 
@@ -23,13 +24,15 @@ from typing import Any
 import numpy as np
 import soundfile as sf
 
-from chartgen.clonehero.protection import CHART_FILE
+from chartgen.clonehero.protection import ANALYSIS_FILE, CHART_FILE
 from chartgen.clonehero.validate import validate_song_folder
 from chartgen.errors import ChartgenError
 
 GAME = "Clone Hero.exe"
 SONGS_BACKUP_DIR = "_songs_backup"
 SONG_INI = "song.ini"
+TEXT_FILES = (CHART_FILE, SONG_INI, ANALYSIS_FILE)
+"""What a build or a save writes beside the audio: copied together, so the game's copy is of one build."""
 
 
 class ExportRefusedError(ChartgenError):
@@ -107,13 +110,14 @@ def copy_to_game(source: Path, songs: Path, backups: Path, running: Callable[[],
     existed = target.is_dir()
     if existed and same_audio(source, target):
         backup.mkdir(parents=True, exist_ok=True)
-        for name in (CHART_FILE, SONG_INI):
+        for name in TEXT_FILES:
             if (target / name).is_file():
                 shutil.copy2(target / name, backup / name)
-        for name in (CHART_FILE, SONG_INI):
-            _copy_file(source / name, target / name)
+        for name in TEXT_FILES:
+            if (source / name).is_file():  # a folder without an analysis.json is valid too
+                _copy_file(source / name, target / name)
         mode = "chart"
-        message = (f"Copied notes.chart and song.ini to {target}; the audio there is the same. "
+        message = (f"Copied notes.chart, song.ini and analysis.json to {target}; the audio there is the same. "
                    f"The game's previous files are in {backup}.")
     else:
         staging = songs / f".{source.name}.copying"

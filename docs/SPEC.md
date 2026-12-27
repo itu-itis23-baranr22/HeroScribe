@@ -364,7 +364,8 @@ Decisions made since it was written are listed first and take precedence.
 56. **Copying to the game.** Refused while `Clone Hero.exe` runs, and while the song has unsaved edits ("Save
    first": the game gets the song as it is saved; owner, 2026-11-25). The folder is validated. The audio is the
    same when the two folders have the same `.ogg` names and each pair is equal byte for byte or decodes to the
-   same samples; then only `notes.chart` and `song.ini` are copied and only those two are backed up first.
+   same samples; then only `notes.chart`, `song.ini` and `analysis.json` are copied and only those three are
+   backed up first (`analysis.json` since 2026-12-27: an old one made the validator refuse a rebuild's notes).
    Otherwise the whole folder is replaced (copied beside it, then swapped) and the old one is backed up whole
    (owner, 2026-11-25). Backups go to `outputs\_songs_backup\<date_time>_editor\<song>\`. The result is
    validated in `Songs`. `Songs` is `Documents\Clone Hero\Songs` or `chartgen edit --songs`; tests never get it.

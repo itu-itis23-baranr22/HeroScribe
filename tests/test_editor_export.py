@@ -4,6 +4,7 @@ copied. A temporary folder stands in for Songs; the real one is never touched by
 from __future__ import annotations
 
 import hashlib
+import json
 import shutil
 from pathlib import Path
 from urllib.parse import quote
@@ -72,7 +73,7 @@ def test_a_new_song_is_copied_whole(world):
     assert not list(world["songs"].glob(".*"))  # no staging folder left
 
 
-def test_the_same_audio_takes_only_the_chart_and_song_ini_and_keeps_the_rest(world):
+def test_the_same_audio_takes_only_the_builds_text_files_and_keeps_the_rest(world):
     client, songs = world["client"], world["songs"]
     assert copy(client).status_code == 200
     target = songs / SONG
@@ -91,9 +92,26 @@ def test_the_same_audio_takes_only_the_chart_and_song_ini_and_keeps_the_rest(wor
     # the page's notification writes it from the outputs folder and copies it whole
     assert data["backup_shown"] == str(backup.relative_to(world["outputs"].parent))
     assert data["backup_shown"].startswith("outputs")
-    assert sorted(p.name for p in backup.iterdir()) == ["notes.chart", "song.ini"]
+    assert sorted(p.name for p in backup.iterdir()) == ["analysis.json", "notes.chart", "song.ini"]
     assert (backup / "notes.chart").read_bytes() == old_chart and (backup / "song.ini").read_bytes() == old_ini
     assert (target / "debug_click.wav").read_bytes() == b"the owner's click track"
+
+
+def test_a_rebuild_with_the_same_audio_brings_its_analysis_along(world):
+    """A rebuild at another tempo can find no opening where the old one did: with the old analysis.json left in
+    the game, the validator refused the new chart's notes there (Kurban - Uyut Beni, 2026-12-27)."""
+    client, songs = world["client"], world["songs"]
+    assert copy(client).status_code == 200
+    target, source = songs / SONG, world["outputs"] / SONG
+    old = json.loads((target / "analysis.json").read_text(encoding="utf-8"))
+    old["tempo"] = {"unfit_lead_in": {"end_s": 1000.0}}  # the older build took every note for an opening
+    (target / "analysis.json").write_text(json.dumps(old), encoding="utf-8")
+    old_bytes = (target / "analysis.json").read_bytes()
+    assert not validate_song_folder(target).ok
+    data = copy(client).json()
+    assert data["mode"] == "chart" and data["errors"] == []
+    assert files(target) == files(source) and validate_song_folder(target).ok
+    assert (Path(data["backup"]) / "analysis.json").read_bytes() == old_bytes
 
 
 def test_different_audio_replaces_the_whole_folder_after_backing_it_up(world):
