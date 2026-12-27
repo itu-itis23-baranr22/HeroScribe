@@ -890,12 +890,14 @@ def test_the_configured_limit_costs_the_human_bass_chart_at_most_0_005(real_song
         # sustains ended at re-attacks; same positions. Not played yet. Before: f43b6e8d...d21b761.
         # Reference tuning step 5 (SPEC 45): Hard keeps 0.80 of Expert, was 0.67; Expert, Medium and Easy are the
         # same. Not played yet. Before: 737bc3b8...c48f597ac6f.
-        ("LastResort.wav", "1f9259b1ca6882d113eb91b7f773a3c0ae6bd4edce39c2510f26830b60d0469b"),
+        # Guitar holes (SPEC 58): notes where the guitar played on without one. Not played yet. Before: 1f9259b1...0d0469b.
+        ("LastResort.wav", "6c54c7a627ff091e9acfa35cc86f9aca55626c663a1e4e92e8f3a596eb07e398"),
         # Reference tuning step 2 (SPEC 42): guitar's own onset settings and new vocal-bleed limits. The owner
         # played the version before it, not this one. Before: fa099c6c...9f6deb.
         # Reference tuning step 3 (SPEC 43), as above; same positions. Not played yet. Before: a43fdd09...250b0c94.
         # Reference tuning step 5 (SPEC 45), as above: only Hard. Not played yet. Before: 0350be9a...c1c5aa9e429c5.
-        ("../cloneH/audio.mp3", "4c1545f31b30e185f0d4b7cd7297cae8226a82fe1ccce5fa8825f8b359440faf"),
+        # Guitar holes (SPEC 58), as above. Not played yet. Before: 4c1545f3...359440faf.
+        ("../cloneH/audio.mp3", "540ed2ca2521613a72ef3a7cf6fdf8eec29ea292014a5d5eb41109d52793d266"),
     ],
     indirect=["real_song"],
     scope="session",

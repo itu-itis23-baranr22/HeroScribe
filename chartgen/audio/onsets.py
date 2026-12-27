@@ -58,6 +58,19 @@ class OnsetConfig:
 
 
 @dataclass(frozen=True)
+class HoleConfig:
+    """Where a stem plays on without a detected onset, and how such a hole is filled (SPEC 58)."""
+
+    min_hole_s: float = 0.45
+    """Onsets further apart than this leave a hole."""
+    level_db: float = -12.0
+    """A hole counts only if its median level is above this, relative to the stem's 95th percentile RMS:
+    the instrument is really playing, not ringing out."""
+    min_gap_s: float = 0.14
+    """Minimum distance of a filled onset from every other onset."""
+
+
+@dataclass(frozen=True)
 class OnsetResult:
     times: np.ndarray
     strengths: np.ndarray
@@ -112,3 +125,50 @@ def detect_onsets(
     times = librosa.frames_to_time(peaks, sr=samplerate, hop_length=HOP_LENGTH) - cfg.latency_s
     keep = times >= 0
     return OnsetResult(times[keep], envelope[peaks][keep])
+
+
+def loud_holes(
+    mono: np.ndarray,
+    times: np.ndarray,
+    end_s: float,
+    samplerate: int = ANALYSIS_SAMPLERATE,
+    config: HoleConfig | None = None,
+) -> list[tuple[float, float]]:
+    """Return the stretches between ``times`` (and from the last one to ``end_s``) where the stem plays on."""
+    cfg = config or HoleConfig()
+    if times.size == 0 or mono.size < N_FFT:
+        return []
+    rms = librosa.feature.rms(y=mono, frame_length=N_FFT, hop_length=HOP_LENGTH)[0]
+    loud = float(np.percentile(rms, 95)) * 10.0 ** (cfg.level_db / 20.0)
+    per_second = samplerate / HOP_LENGTH
+    holes = []
+    for start, end in zip(times, np.r_[times[1:], end_s]):
+        if end - start <= cfg.min_hole_s:
+            continue
+        inside = rms[int(start * per_second) : int(end * per_second)]
+        if inside.size and float(np.median(inside)) > loud:
+            holes.append((float(start), float(end)))
+    return holes
+
+
+def fill_holes(
+    onsets: OnsetResult, looser: OnsetResult, holes: list[tuple[float, float]], config: HoleConfig | None = None
+) -> OnsetResult:
+    """Add to ``onsets`` those of ``looser`` that fall in ``holes``, the strongest first.
+
+    A looser threshold everywhere costs precision everywhere. In a hole the instrument is known to play and
+    the chart is known to be empty, so the weaker evidence is worth taking only there.
+    """
+    cfg = config or HoleConfig()
+    times, strengths = list(onsets.times), list(onsets.strengths)
+    for start, end in holes:
+        taken = [start, end]
+        inside = np.flatnonzero((looser.times > start) & (looser.times < end))
+        for index in inside[np.argsort(-looser.strengths[inside], kind="stable")]:
+            time = float(looser.times[index])
+            if min(abs(time - other) for other in taken) >= cfg.min_gap_s:
+                taken.append(time)
+                times.append(time)
+                strengths.append(float(looser.strengths[index]))
+    order = np.argsort(times, kind="stable")
+    return OnsetResult(np.asarray(times)[order], np.asarray(strengths)[order])

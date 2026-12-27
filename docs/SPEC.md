@@ -384,6 +384,12 @@ Decisions made since it was written are listed first and take precedence.
    playhead, 1-5 add), the triplet grids 1/12 and 1/24, and editing sections, star power and the preview on
    bar lines (server operations with undo, like notes). A highway preview and narrow-window stem cells are not
    in E.4 (owner: not for now).
+58. **Guitar holes.** Where the guitar stem plays on (median level within 12 dB of its loud level) for more than
+   0.45 s without a detected onset, the onsets the looser re-attack setting (43) hears there become notes too,
+   the strongest first and at least 0.14 s from any other. In a hole left after that, a re-attack that got no
+   note no longer ends the sustain before it. Guitar only. Train: Expert precision 0.822 to 0.814, recall 0.721
+   to 0.759, F1 0.762 to 0.781, sustain F1 0.382 to 0.387; no song loses F1. The same number of random
+   positions in the same holes matches a human note 51% of the time, these 67%.
 
 ## Phase B1 targets (one reference song so far)
 

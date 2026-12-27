@@ -9,7 +9,7 @@ import numpy as np
 
 from chartgen.audio.bass_pitch import note_semitones
 from chartgen.audio.io import ANALYSIS_SAMPLERATE
-from chartgen.audio.onsets import OnsetConfig, detect_onsets
+from chartgen.audio.onsets import HoleConfig, OnsetConfig, detect_onsets, fill_holes, loud_holes
 from chartgen.audio.pitch import (
     NotePitch,
     PitchConfig,
@@ -152,6 +152,7 @@ def build_expert_track(
     not_before_s: float = 0.0,
     quiet_limits: QuietNoteLimits | None = None,
     reattack_config: OnsetConfig | None = None,
+    hole_config: HoleConfig | None = None,
 ) -> ChartedTrack:
     """Build an Expert track from a mono stem. No onsets gives a track without notes.
 
@@ -159,9 +160,17 @@ def build_expert_track(
     lands before ``not_before_s``, where an opening that is not part of the song ends. With
     ``quiet_limits``, notes far below the stem's median note are reported, and removed if the rule
     is in force. With ``reattack_config``, a note's ring time also ends at the next onset that this
-    looser setting hears in the stem, charted or not (:func:`cut_at_reattacks`).
+    looser setting hears in the stem, charted or not (:func:`cut_at_reattacks`). With ``hole_config`` as
+    well, that looser setting's onsets also become notes where the stem plays on and none was heard, and
+    in a hole that is left after that they no longer end a note: the chart holds what the stem holds.
     """
     onsets = detect_onsets(mono, samplerate, onset_config)
+    reattacks = None if reattack_config is None else detect_onsets(mono, samplerate, reattack_config)
+    held: list[tuple[float, float]] = []
+    if hole_config is not None and reattacks is not None:
+        holes = loud_holes(mono, onsets.times, duration_s, samplerate, hole_config)
+        onsets = fill_holes(onsets, reattacks, holes, hole_config)
+        held = loud_holes(mono, onsets.times, duration_s, samplerate, hole_config)
     keep = onsets.times < duration_s - END_MARGIN_S
     times, strengths = onsets.times[keep], onsets.strengths[keep]
     ticks = _quantize(times, tempo_map)
@@ -209,8 +218,10 @@ def build_expert_track(
                 )
 
     durations = note_durations(mono, times, next_times, samplerate, sustain_config)
-    if reattack_config is not None:
-        attacks = detect_onsets(mono, samplerate, reattack_config).times
+    if reattacks is not None:
+        attacks = reattacks.times
+        for start, end in held:
+            attacks = attacks[(attacks <= start) | (attacks >= end)]
         durations = cut_at_reattacks(times, durations, attacks)
     lengths = _sustain_ticks(ticks, durations, tempo_map)
     placed = tempo_map.seconds_at(ticks.astype(np.float64))

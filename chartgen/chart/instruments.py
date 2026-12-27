@@ -8,7 +8,7 @@ from dataclasses import replace
 import numpy as np
 
 from chartgen.audio.drum_hits import DrumHitConfig, detect_drum_hits
-from chartgen.audio.onsets import OnsetConfig
+from chartgen.audio.onsets import HoleConfig, OnsetConfig
 from chartgen.audio.pitch import PitchConfig
 from chartgen.audio.quiet_notes import QuietNoteLimits, load_limits
 from chartgen.chart.charter import ChartedTrack, build_expert_track
@@ -79,6 +79,8 @@ was sustained, including those whose next strum the chart missed: 13.3% sustaine
 humans' 8.7%. With this, 9.2%, sustain F1 0.358 to 0.382. Bass and keys keep their ring times."""
 REATTACK_SETTINGS: Mapping[Instrument, OnsetConfig] = {Instrument.GUITAR: GUITAR_REATTACKS}
 """Instruments listed here end a sustain at the next re-attack; others only at their release."""
+HOLE_SETTINGS: Mapping[Instrument, HoleConfig] = {Instrument.GUITAR: HoleConfig()}
+"""Instruments listed here fill the holes where their stem plays on but no onset was heard (SPEC 58)."""
 ORANGE_CONTOUR_OFFSET = 36
 """Guitar's contour counts semitones above C2 (MIDI 36), :attr:`PitchConfig.fmin_hz`."""
 
@@ -187,6 +189,7 @@ def build_tracks_for(
         not_before_s=not_before_s,
         quiet_limits=(quiet_limits or load_limits()) if instrument in QUIET_NOTES_CHECKED else None,
         reattack_config=REATTACK_SETTINGS.get(instrument),
+        hole_config=HOLE_SETTINGS.get(instrument),
     )
     if not expert.track.notes:
         return []
